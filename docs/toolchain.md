@@ -29,6 +29,18 @@ ledger / network target      # Preprod = ledger 8 per article, verify
 The target must match the network you deploy to. A contract compiled for ledger 9 will not run on
 Preprod while Preprod is on ledger 8.
 
+## Match the runtime to the compiler
+A compiled contract imports `@midnight-ntwrk/compact-runtime`, and the runtime version must match the
+compiler that produced it. For compiler 0.31.0 (language 0.23.0) the repo that compiled it reports
+runtime **0.16.0**, so before `npm run crosscheck:circuit` install exactly that:
+```
+npm install --no-save @midnight-ntwrk/compact-runtime@0.16.0
+```
+Use whichever runtime version your compiler's output (`managed/AML_Gate/compiler/contract-info.json`) reports.
+A compiler of that age (0.31.0) predates the newer standard-library additions described in
+`docs/eudi-intake.md` (in-circuit P-256 verification arrived in toolchain 0.35), so CE-5 can use it
+but the in-circuit part of CE-9 will need a newer toolchain.
+
 ## Procedure on the compiler machine
 ```
 npm run contracts:compile        # compact compile contracts/AML_Gate.compact managed/AML_Gate
