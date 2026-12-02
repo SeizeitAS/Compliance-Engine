@@ -31,4 +31,4 @@ const out = result.valid
   ? { valid: true, packageHash: result.packageHash, inputHash: sha(inputText), paramsHash: sha(paramsText), meta, summary, report: result.report }
   : { valid: false, reason: result.reason, detail: result.detail, inputHash: sha(inputText), paramsHash: sha(paramsText), meta };
 process.stdout.write(toJson(out, 2) + "\n");
-process.exit(result.valid ? 0 : 1);
+process.exitCode = result.valid ? 0 : 1; // not process.exit(): it can cut off output to a pipe or file (seen at 64 KiB)

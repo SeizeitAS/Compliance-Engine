@@ -64,7 +64,7 @@ export interface SourceOfFundsSummary {
   packageHash: Hash;
   recordsExamined: number;
   limitParamsHash: Hash;
-  covered: boolean; // every movement at or above the limit is explained by evidence that counts
+  covered: boolean; // every finding is explained by evidence that counts, and none is unvalued
   counts: Record<Tier, number>;
   rows: SummaryRow[];
 }
@@ -101,5 +101,7 @@ export function summarizeSourceOfFunds(report: Report, packageHash: Hash): Sourc
     for (const recordId of f.recordIds) rows.push({ recordId, code: f.code, tier, explainedBy: f.explainedBy });
   }
   rows.sort((a, b) => (a.recordId < b.recordId ? -1 : a.recordId > b.recordId ? 1 : 0));
-  return { packageHash, recordsExamined: pack.examined, limitParamsHash: pack.paramsHash, covered: pack.outcome !== "open", counts, rows };
+  // Not the pack outcome: the engine counts an unvalued finding as explained when a voucher names it, but a movement without
+  // a value cannot be compared with the limit, so it never counts as covered here.
+  return { packageHash, recordsExamined: pack.examined, limitParamsHash: pack.paramsHash, covered: counts.none === 0 && counts["voucher-not-accepted"] === 0 && counts.unvalued === 0, counts, rows };
 }

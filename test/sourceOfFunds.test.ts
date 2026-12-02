@@ -76,6 +76,14 @@ test("source of funds: covered when every movement at or above the limit is expl
   assert.equal(result.report.packs[0]!.outcome, "explained");
 });
 
+test("source of funds: an unvalued movement is never covered, even when an accepted voucher names it", () => {
+  const recs = [rec("a", 2_000_000n, ["att-a"]), rec("u", 7n, ["v-u"], { valueNokOre: undefined, priceRef: undefined })];
+  const { result, summary } = run(P({ acceptVouchers: true }), recs, [ev("att-a", "source-attestation", ["a"], "exchange-a"), ev("v-u", "voucher", ["u"])]);
+  assert.equal(result.report.packs[0]!.outcome, "explained"); // the engine explains it by the voucher
+  assert.equal(summary.counts.unvalued, 1);
+  assert.equal(summary.covered, false); // but the source-of-funds answer does not count it
+});
+
 test("source of funds: direction in leaves outflows out", () => {
   const { summary } = run(P({ direction: "in" }));
   assert.equal(tierOf(summary, "approved"), undefined); // the outflow
