@@ -111,6 +111,8 @@ export const TAG_REPORT = "ce.review.report.v1";
 const ALL_KINDS: EvidenceKind[] = ["voucher", "auditor-approval", "source-attestation"];
 
 export const paramsHash = (p: Params): Hash => sha(pad32(TAG_PARAMS), field(canon(p)));
+/** The package hash of a report: anyone holding the report can recompute it (also after a JSON round trip, see json.ts). */
+export const reportHash = (report: Report): Hash => sha(pad32(TAG_REPORT), field(canon(report)));
 const fail = (reason: Failure, detail: string): Result => ({ valid: false, reason, detail });
 
 const LIMIT_RECORDS = "The result covers the committed records only. It does not show that the records are true, or that no account or transaction is missing.";
@@ -215,7 +217,7 @@ export function review(input: ReviewInput, opts: Options = {}): Result {
 
   const evidenceList = [...evByHash.values()].map((e) => ({ hash: e.hash, kind: e.kind, covers: [...e.covers].sort(), issuer: e.issuer })).sort((a, b) => (a.hash < b.hash ? -1 : 1));
   const report: Report = { commitment, accounts, sources, weakestTrust, evidence: evidenceList, packs: packResults, clean, coverage: cov.coverage, auditor, policy: { ...policy, issuers: policy.issuers }, limits };
-  return { valid: true, report, packageHash: sha(pad32(TAG_REPORT), field(canon(report))) };
+  return { valid: true, report, packageHash: reportHash(report) };
 }
 
 function checkStatements(statements: Statement[], records: LedgerRecord[], sources: Map<Hash, Source>): Result | { coverage: Coverage } {

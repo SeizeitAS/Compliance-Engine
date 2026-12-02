@@ -1,6 +1,6 @@
 # Source-of-funds documentation for crypto transactions (design note, CE-31)
 
-Status: **design note, nothing implemented.** Date: 2026-11-17. It describes a use case the owner is taking to
+Status: **reference review implemented (2026-12-02)**: `src/review/sourceOfFunds.ts`, input format in `src/review/json.ts`, CLI `scripts/source-of-funds.ts`. The trust model, the threshold and the approved-source registry are still open. Design note date: 2026-11-17. It describes a use case the owner is taking to
 banks, what the Compliance Engine could prove for it, and, as important, what it could not.
 
 ## The problem
