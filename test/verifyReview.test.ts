@@ -2,13 +2,14 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 import { reportHash as nodeReportHash, type Report } from "../src/review/engine.ts";
 import { summarizeSourceOfFunds as nodeSummary } from "../src/review/sourceOfFunds.ts";
 import { fromJson, toJson } from "../src/review/json.ts";
 // @ts-ignore: plain JavaScript module, shipped to browsers as is
 import { verifySourceOfFunds, reportHash, canon } from "../web/verify-review.js";
 
-const root = new URL("../", import.meta.url).pathname;
+const root = fileURLToPath(new URL("../", import.meta.url));
 const text = readFileSync(`${root}test/vectors/source-of-funds-vectors.json`, "utf8");
 const vectors = JSON.parse(text).cases as { name: string; params: Record<string, unknown>; result: Record<string, any> }[];
 const clone = <T>(v: T): T => JSON.parse(JSON.stringify(v));

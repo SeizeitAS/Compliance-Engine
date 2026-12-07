@@ -67,7 +67,7 @@ function readItem(buf: Uint8Array, pos: number, depth: number): [Cbor, number] {
     if (pos + arg > buf.length) throw new CborError("string runs past the end");
     const bytes = buf.subarray(pos, pos + arg);
     pos += arg;
-    return [major === 2 ? bytes : new TextDecoder("utf-8", { fatal: true }).decode(bytes), pos];
+    return [major === 2 ? bytes : text(bytes), pos];
   }
   if (major === 4) {
     if (arg > 64) throw new CborError("array too long");
@@ -87,6 +87,14 @@ function readItem(buf: Uint8Array, pos: number, depth: number): [Cbor, number] {
     pos = p2;
   }
   return [m, pos];
+}
+/** Invalid UTF-8 in a text string is malformed input like any other, not an exception of the decoder. */
+function text(bytes: Uint8Array): string {
+  try {
+    return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+  } catch {
+    throw new CborError("text string is not valid UTF-8");
+  }
 }
 function decode(buf: Uint8Array): Cbor {
   if (buf.length > MAX_BYTES) throw new CborError("input too large");

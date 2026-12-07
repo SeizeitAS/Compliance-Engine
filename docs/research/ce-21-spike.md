@@ -9,7 +9,8 @@ secondary source and has not been checked against a real wallet.
 ## Real wallet results: Lace, 2026-11-23 (verified)
 A fresh Lace test wallet (Chrome extension, API version `4.1.0-canary` for Midnight) signed a 32-byte test challenge on
 Cardano (network id 0, testnet) and on Midnight Preprod. Both signatures were verified independently of the wallet.
-The signed values are not in this repository (they belong to a wallet address); the findings are:
+The Cardano values from this test wallet are the fixture in `test/cip30Wallet.test.ts`; the Midnight values are not in this
+repository. The findings are:
 
 **Cardano (CIP-30), checked by parsing the CBOR by hand and verifying with Node's Ed25519:**
 - `signature` is a `COSE_Sign1` with four elements. Protected header: `alg` = -8 (EdDSA), `kid` (label 4) = the
