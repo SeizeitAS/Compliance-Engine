@@ -154,3 +154,14 @@ test("a duplicate map key in the protected header is rejected", () => {
   const key = enc(map([1, 1], [-1, 6], [-2, k1.x])).toString("hex");
   assert.equal(reason(call(a, { signature, key })), "MALFORMED_COSE");
 });
+
+test("lengths and integers that are not in shortest form are rejected", () => {
+  const a = baseAddress(k1.x);
+  const good = proof(k1, a);
+  assert.equal(good.signature.slice(0, 2), "84"); // array of four, shortest form
+  for (const head of ["9804", "990004", "9a00000004"]) {
+    const r = call(a, { ...good, signature: head + good.signature.slice(2) });
+    assert.equal(reason(r), "MALFORMED_COSE", head);
+    assert.match((r as { detail: string }).detail, /shortest form/);
+  }
+});

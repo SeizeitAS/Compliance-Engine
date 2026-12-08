@@ -32,7 +32,7 @@ export type Cip30Result =
   | { valid: true; publicKey: string }
   | { valid: false; reason: Cip30Failure; detail: string };
 
-// ---- strict CBOR reader (definite lengths, no tags, no floats, no duplicate keys, bounded depth and size) ----
+// ---- strict CBOR reader (definite lengths in shortest form, no tags, no floats, no duplicate keys, bounded depth and size) ----
 type Cbor = number | string | boolean | null | Uint8Array | Cbor[] | Map<number | string, Cbor>;
 class CborError extends Error {}
 const MAX_BYTES = 4096;
@@ -60,6 +60,8 @@ function readItem(buf: Uint8Array, pos: number, depth: number): [Cbor, number] {
     arg = 0;
     for (let i = 0; i < n; i++) arg = arg * 256 + buf[pos + i]!;
     pos += n;
+    // Shortest form only: a length or integer that fits in fewer bytes is not canonical.
+    if (arg < (ai === 24 ? 24 : ai === 25 ? 0x100 : 0x10000)) throw new CborError("length or integer not in shortest form");
   } else throw new CborError("indefinite or 64-bit length not accepted");
   if (major === 0) return [arg, pos];
   if (major === 1) return [-1 - arg, pos];
